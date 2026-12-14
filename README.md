@@ -614,6 +614,57 @@ npx api-generator generate --definitions=./src/api-definitions --target=aspnet -
 npx api-generator generate --definitions=./src/api-definitions --target=springboot --output=./src/main/java
 ```
 
+### Chat Assistant (AI helper in your project)
+
+`generate` also installs a project-aware AI chat assistant into `<output>/.api-chat`.
+It knows the generated APIs, reads your code, adds business logic and tests, and runs
+the build/test commands. It works for every target (NestJS, Express, Spring Boot,
+ASP.NET Core, FastAPI, ...) and needs only Node 18+ (no extra dependencies).
+
+**Link the generator into your project** (build api-generator first with `npm run build`):
+
+```bash
+# from your project, pointing at the api-generator repo
+npm install --save-dev ../api-generator
+```
+
+Or install it globally once (`npm run build && npm install -g .` inside api-generator)
+and run `api-generator ...` from any folder.
+
+**Install only the chat (no generation)** - run from *your project*, not from api-generator:
+
+```bash
+# NestJS
+npx api-generator add-chat --target=nestjs --output=.
+
+# Python (FastAPI)
+npx api-generator add-chat --target=fastapi --output=.
+
+# ASP.NET Core
+npx api-generator add-chat --target=aspnet --output=.
+
+# Spring Boot
+npx api-generator add-chat --target=springboot --output=.
+```
+
+Use `--output=.` (the project root) so the assistant can see the whole repo.
+`generate` does this automatically; pass `--no-chat` to skip it.
+
+**Run it:**
+
+```bash
+cp .api-chat/.env.example .api-chat/.env     # Windows: copy ... ; then set GEMINI_API_KEY
+node .api-chat/server.js                      # open http://localhost:3100
+```
+
+Settings live in `.api-chat/.env` (`GEMINI_API_KEY`, or `LLM_BASE_URL` / `LLM_API_KEY` /
+`LLM_MODEL` for any OpenAI-compatible provider) and `.api-chat/config.json` (port,
+build/test commands). Re-running `generate` or `add-chat` refreshes the folder and keeps
+your `.env`, port and commands. If the model returns HTTP 503 (overloaded), wait and retry
+or set a different `LLM_MODEL`.
+
+After changing api-generator itself, run `npm run build` there; linked projects pick it up.
+
 ### Programmatic API
 
 ```ts

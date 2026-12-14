@@ -1,0 +1,47 @@
+{
+  "featureName": "orders",
+  "baseRoute": "orders",
+  "moduleClassName": "OrdersModule",
+  "controllerClassName": "OrdersController",
+  "serviceClassName": "OrdersService",
+  "target": "nestjs",
+  "protocol": "rest",
+  "routes": [
+    {
+      "method": "get",
+      "path": "",
+      "actionName": "getAllOrders",
+      "summary": "Fetch all orders",
+      "responseType": "{ id: string; customerName: string; amount: number }[]"
+    },
+    {
+      "method": "post",
+      "path": "create",
+      "actionName": "createOrder",
+      "summary": "Create a new order",
+      "requestDto": {
+        "name": "CreateOrderDto",
+        "properties": [
+          {
+            "name": "customerName",
+            "type": "string",
+            "required": true
+          },
+          {
+            "name": "amount",
+            "type": "number",
+            "required": true
+          }
+        ]
+      },
+      "responseType": "{ id: string; customerName: string; amount: number }"
+    },
+    {
+      "method": "get",
+      "path": ":id",
+      "actionName": "getOrderById",
+      "summary": "Get order by ID",
+      "responseType": "{ id: string; customerName: string; amount: number }"
+    }
+  ]
+}

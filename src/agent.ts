@@ -32,14 +32,14 @@ export type ApiProtocol = 'rest' | 'graphql' | 'grpc';
  * Python (FastAPI):                              pytest | unittest
  */
 export type TestFramework =
-  | 'jest'      // TypeScript default
-  | 'vitest'    // TypeScript alternative
-  | 'junit5'    // Java default
-  | 'testng'    // Java alternative
-  | 'xunit'     // C# default
-  | 'nunit'     // C# alternative
-  | 'mstest'    // C# alternative
-  | 'pytest'    // Python default
+  | 'jest' // TypeScript default
+  | 'vitest' // TypeScript alternative
+  | 'junit5' // Java default
+  | 'testng' // Java alternative
+  | 'xunit' // C# default
+  | 'nunit' // C# alternative
+  | 'mstest' // C# alternative
+  | 'pytest' // Python default
   | 'unittest'; // Python alternative
 
 export interface ApiDtoProperty {
@@ -210,7 +210,10 @@ function buildDtoSource(dtoName: string, properties: ApiDtoProperty[]) {
           const swaggerType = mapSwaggerType(items?.type || 'string');
           const tsType =
             items?.type && items.type.includes('number') ? 'number' : 'string';
-          const itemValidator = tsType === 'number' ? `  @IsNumber({}, { each: true })` : `  @IsString({ each: true })`;
+          const itemValidator =
+            tsType === 'number'
+              ? `  @IsNumber({}, { each: true })`
+              : `  @IsString({ each: true })`;
           const apiDecorator = prop.required
             ? `  @ApiProperty({ required: true, type: ${swaggerType}, isArray: true })`
             : `  @ApiPropertyOptional({ required: false, type: ${swaggerType}, isArray: true })`;
@@ -235,12 +238,15 @@ function buildDtoSource(dtoName: string, properties: ApiDtoProperty[]) {
           : prop.type && prop.type.includes('boolean')
           ? 'boolean'
           : 'string';
-      const typeValidator = tsType === 'number'
-        ? `  @IsNumber()`
-        : tsType === 'boolean'
-        ? `  @IsBoolean()`
-        : `  @IsString()`;
-      const requiredValidator = prop.required ? `  @IsNotEmpty()` : `  @IsOptional()`;
+      const typeValidator =
+        tsType === 'number'
+          ? `  @IsNumber()`
+          : tsType === 'boolean'
+          ? `  @IsBoolean()`
+          : `  @IsString()`;
+      const requiredValidator = prop.required
+        ? `  @IsNotEmpty()`
+        : `  @IsOptional()`;
       const apiDecorator = prop.required
         ? `  @ApiProperty({ required: true, type: ${swaggerType} })`
         : `  @ApiPropertyOptional({ required: false, type: ${swaggerType} })`;
@@ -319,22 +325,37 @@ ${notFoundResponse}${requestBodyDecorator}  ${route.actionName}(${params}): Obse
 `;
 }
 
-function buildControllerSource(description: ApiDescription, dirs: GenerationDirs) {
-  const controllerFile = join(dirs.controllersDir, `${description.baseRoute}.controller.ts`);
-  const serviceFile = join(dirs.servicesDir, `${description.baseRoute}.service.ts`);
+function buildControllerSource(
+  description: ApiDescription,
+  dirs: GenerationDirs
+) {
+  const controllerFile = join(
+    dirs.controllersDir,
+    `${description.baseRoute}.controller.ts`
+  );
+  const serviceFile = join(
+    dirs.servicesDir,
+    `${description.baseRoute}.service.ts`
+  );
 
   const imports = [
     `import { Controller, Body, Param, Get, Post, Put, Delete, Patch } from '@nestjs/common';`,
     `import { ApiBody, ApiBadRequestResponse, ApiNotFoundResponse, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';`,
     `import { Observable } from 'rxjs';`,
-    `import { ${description.serviceClassName} } from '${toRelativeImport(controllerFile, serviceFile)}';`,
+    `import { ${description.serviceClassName} } from '${toRelativeImport(
+      controllerFile,
+      serviceFile
+    )}';`,
   ];
 
   const dtoImports = description.routes
     .filter((route) => route.requestDto)
     .map((route) => {
       const dtoFile = join(dirs.dtoDir, `${route.requestDto!.name}.dto.ts`);
-      return `import { ${route.requestDto!.name} } from '${toRelativeImport(controllerFile, dtoFile)}';`;
+      return `import { ${route.requestDto!.name} } from '${toRelativeImport(
+        controllerFile,
+        dtoFile
+      )}';`;
     });
 
   const methods = description.routes.map(createRouteMethod).join('\n');
@@ -389,10 +410,12 @@ function buildServiceSource(description: ApiDescription, dirs: GenerationDirs) {
           .map((p) => "'" + p.name + "'");
         if (requiredFields.length) {
           bodyValidationBlock =
-            "    const missingFields = [" + requiredFields.join(', ') + "].filter((key) => !(body as any)?.[key]);\n" +
-            "    if (missingFields.length) {\n" +
+            '    const missingFields = [' +
+            requiredFields.join(', ') +
+            '].filter((key) => !(body as any)?.[key]);\n' +
+            '    if (missingFields.length) {\n' +
             "      return throwError(() => new BadRequestException(`Missing required field(s): ${missingFields.join(', ')}`));\n" +
-            "    }\n\n";
+            '    }\n\n';
         }
       }
 
@@ -477,16 +500,16 @@ function buildServiceSource(description: ApiDescription, dirs: GenerationDirs) {
           returnType +
           ');\n' +
           '    }\n' +
-          "    return from(\n" +
+          '    return from(\n' +
           "      fetch(vendorUrl, { method: '" +
           vendorMethod +
           "', headers: vendorHeaders, body: vendorBody === undefined ? undefined : JSON.stringify(vendorBody) })\n" +
-          "        .then((res) => {\n" +
-          "          if (!res.ok) {\n" +
-          "            throw new BadGatewayException(`Vendor responded with status ${res.status}`);\n" +
-          "          }\n" +
-          "          return res.json();\n" +
-          "        })\n" +
+          '        .then((res) => {\n' +
+          '          if (!res.ok) {\n' +
+          '            throw new BadGatewayException(`Vendor responded with status ${res.status}`);\n' +
+          '          }\n' +
+          '          return res.json();\n' +
+          '        })\n' +
           '        .then((vendorRes) => {\n' +
           '          if (vendorRes == null) return vendorRes as unknown as ' +
           returnType +
@@ -495,15 +518,15 @@ function buildServiceSource(description: ApiDescription, dirs: GenerationDirs) {
           mapResponseStatement +
           '\n' +
           '        })\n' +
-          "    ).pipe(\n" +
-          "      catchError((err) =>\n" +
-          "        throwError(() =>\n" +
-          "          err instanceof BadGatewayException\n" +
-          "            ? err\n" +
+          '    ).pipe(\n' +
+          '      catchError((err) =>\n' +
+          '        throwError(() =>\n' +
+          '          err instanceof BadGatewayException\n' +
+          '            ? err\n' +
           "            : new BadGatewayException('Vendor request failed'),\n" +
-          "        ),\n" +
-          "      ),\n" +
-          "    );\n" +
+          '        ),\n' +
+          '      ),\n' +
+          '    );\n' +
           '  }\n'
         );
       }
@@ -523,20 +546,29 @@ function buildServiceSource(description: ApiDescription, dirs: GenerationDirs) {
     })
     .join('\n');
 
-  const serviceFile = join(dirs.servicesDir, `${description.baseRoute}.service.ts`);
+  const serviceFile = join(
+    dirs.servicesDir,
+    `${description.baseRoute}.service.ts`
+  );
   const dtoImports = description.routes
     .filter((route) => route.requestDto)
     .map((route) => {
       const dtoFile = join(dirs.dtoDir, `${route.requestDto!.name}.dto.ts`);
-      return `import { ${route.requestDto!.name} } from '${toRelativeImport(serviceFile, dtoFile)}';`;
+      return `import { ${route.requestDto!.name} } from '${toRelativeImport(
+        serviceFile,
+        dtoFile
+      )}';`;
     });
 
   const hasVendorRoutes = description.routes.some((route) => route.vendor);
-  const hasPathParams = description.routes.some((route) => /:(\w+)/.test(route.path));
-  const hasRequiredBodyFields = description.routes.some(
-    (route) => route.requestDto?.properties.some((p) => p.required),
+  const hasPathParams = description.routes.some((route) =>
+    /:(\w+)/.test(route.path)
   );
-  const needsThrowError = hasVendorRoutes || hasPathParams || hasRequiredBodyFields;
+  const hasRequiredBodyFields = description.routes.some((route) =>
+    route.requestDto?.properties.some((p) => p.required)
+  );
+  const needsThrowError =
+    hasVendorRoutes || hasPathParams || hasRequiredBodyFields;
 
   const rxjsImports = hasVendorRoutes
     ? 'Observable, of, throwError, from'
@@ -552,7 +584,9 @@ function buildServiceSource(description: ApiDescription, dirs: GenerationDirs) {
   const allImports = [
     `import { ${nestCommonImports.join(', ')} } from "@nestjs/common";`,
     `import { ${rxjsImports} } from "rxjs";`,
-    ...(hasVendorRoutes ? [`import { catchError } from 'rxjs/operators';`] : []),
+    ...(hasVendorRoutes
+      ? [`import { catchError } from 'rxjs/operators';`]
+      : []),
     ...dtoImports,
   ];
 
@@ -615,12 +649,24 @@ function buildSampleDtoBody(properties: ApiDtoProperty[]) {
   return buildObj(properties, 6);
 }
 
-function buildServiceSpecSource(description: ApiDescription, dirs: GenerationDirs) {
-  const specFile = join(dirs.specDir, `${description.baseRoute}.service.spec.ts`);
-  const serviceFile = join(dirs.servicesDir, `${description.baseRoute}.service.ts`);
+function buildServiceSpecSource(
+  description: ApiDescription,
+  dirs: GenerationDirs
+) {
+  const specFile = join(
+    dirs.specDir,
+    `${description.baseRoute}.service.spec.ts`
+  );
+  const serviceFile = join(
+    dirs.servicesDir,
+    `${description.baseRoute}.service.ts`
+  );
   const imports = [
     `import { Test, TestingModule } from "@nestjs/testing";`,
-    `import { ${description.serviceClassName} } from "${toRelativeImport(specFile, serviceFile)}";`,
+    `import { ${description.serviceClassName} } from "${toRelativeImport(
+      specFile,
+      serviceFile
+    )}";`,
   ];
 
   const routes = description.routes;
@@ -673,14 +719,32 @@ function buildServiceSpecSource(description: ApiDescription, dirs: GenerationDir
   }>(${description.serviceClassName});\n  });\n\n${specTests}});\n`;
 }
 
-function buildControllerSpecSource(description: ApiDescription, dirs: GenerationDirs) {
-  const specFile = join(dirs.specDir, `${description.baseRoute}.controller.spec.ts`);
-  const controllerFile = join(dirs.controllersDir, `${description.baseRoute}.controller.ts`);
-  const serviceFile = join(dirs.servicesDir, `${description.baseRoute}.service.ts`);
+function buildControllerSpecSource(
+  description: ApiDescription,
+  dirs: GenerationDirs
+) {
+  const specFile = join(
+    dirs.specDir,
+    `${description.baseRoute}.controller.spec.ts`
+  );
+  const controllerFile = join(
+    dirs.controllersDir,
+    `${description.baseRoute}.controller.ts`
+  );
+  const serviceFile = join(
+    dirs.servicesDir,
+    `${description.baseRoute}.service.ts`
+  );
   const imports = [
     `import { Test, TestingModule } from "@nestjs/testing";`,
-    `import { ${description.controllerClassName} } from "${toRelativeImport(specFile, controllerFile)}";`,
-    `import { ${description.serviceClassName} } from "${toRelativeImport(specFile, serviceFile)}";`,
+    `import { ${description.controllerClassName} } from "${toRelativeImport(
+      specFile,
+      controllerFile
+    )}";`,
+    `import { ${description.serviceClassName} } from "${toRelativeImport(
+      specFile,
+      serviceFile
+    )}";`,
   ];
 
   const specTests = description.routes
@@ -715,12 +779,27 @@ function buildControllerSpecSource(description: ApiDescription, dirs: Generation
 }
 
 function buildModuleSource(description: ApiDescription, dirs: GenerationDirs) {
-  const moduleFile = join(dirs.modulesDir, `${description.baseRoute}.module.ts`);
-  const controllerFile = join(dirs.controllersDir, `${description.baseRoute}.controller.ts`);
-  const serviceFile = join(dirs.servicesDir, `${description.baseRoute}.service.ts`);
+  const moduleFile = join(
+    dirs.modulesDir,
+    `${description.baseRoute}.module.ts`
+  );
+  const controllerFile = join(
+    dirs.controllersDir,
+    `${description.baseRoute}.controller.ts`
+  );
+  const serviceFile = join(
+    dirs.servicesDir,
+    `${description.baseRoute}.service.ts`
+  );
   return `import { Module } from '@nestjs/common';
-import { ${description.controllerClassName} } from '${toRelativeImport(moduleFile, controllerFile)}';
-import { ${description.serviceClassName} } from '${toRelativeImport(moduleFile, serviceFile)}';
+import { ${description.controllerClassName} } from '${toRelativeImport(
+    moduleFile,
+    controllerFile
+  )}';
+import { ${description.serviceClassName} } from '${toRelativeImport(
+    moduleFile,
+    serviceFile
+  )}';
 
 /**
  * ${description.moduleClassName}
@@ -752,7 +831,10 @@ export function buildGeneratedModuleSource(
   const generatedImports = descriptions.map((desc) => {
     const dirs = resolveGenerationDirs(desc, rootDir);
     const moduleFile = join(dirs.modulesDir, `${desc.baseRoute}.module.ts`);
-    return `import { ${desc.moduleClassName} } from '${toRelativeImport(generatedModuleFile, moduleFile)}';`;
+    return `import { ${desc.moduleClassName} } from '${toRelativeImport(
+      generatedModuleFile,
+      moduleFile
+    )}';`;
   });
 
   const importLines = [
@@ -873,27 +955,30 @@ function toRelativeImport(fromFile: string, toFile: string): string {
   return rel;
 }
 
-function resolveGenerationDirs(description: ApiDescription, rootDir: string): GenerationDirs {
+function resolveGenerationDirs(
+  description: ApiDescription,
+  rootDir: string
+): GenerationDirs {
   const featureDir = join(rootDir, description.featureName);
 
   if (description.outputMode === 'path' && description.outputPaths) {
     const p = description.outputPaths;
     return {
       controllersDir: p.controller ?? featureDir,
-      servicesDir:    p.service    ?? featureDir,
-      modulesDir:     p.module     ?? featureDir,
-      dtoDir:         p.dto        ?? join(featureDir, 'dto'),
-      specDir:        p.spec       ?? featureDir,
+      servicesDir: p.service ?? featureDir,
+      modulesDir: p.module ?? featureDir,
+      dtoDir: p.dto ?? join(featureDir, 'dto'),
+      specDir: p.spec ?? featureDir,
     };
   }
 
   // "folder" mode (default): all files under <featureName>/ folder
   return {
     controllersDir: featureDir,
-    servicesDir:    featureDir,
-    modulesDir:     featureDir,
-    dtoDir:         join(featureDir, 'dto'),
-    specDir:        featureDir,
+    servicesDir: featureDir,
+    modulesDir: featureDir,
+    dtoDir: join(featureDir, 'dto'),
+    specDir: featureDir,
   };
 }
 
@@ -986,7 +1071,11 @@ async function updateAppModule(
   const appModulePath = join(rootDir, 'app.module.ts');
 
   // Skip silently if app.module.ts does not exist
-  try { await access(appModulePath); } catch { return; }
+  try {
+    await access(appModulePath);
+  } catch {
+    return;
+  }
 
   let content = await readFile(appModulePath, 'utf-8');
 
@@ -994,7 +1083,10 @@ async function updateAppModule(
   if (content.includes(description.moduleClassName)) return;
 
   // Compute relative import path from app.module.ts to the module file
-  const moduleFile = join(dirs.modulesDir, `${description.baseRoute}.module.ts`);
+  const moduleFile = join(
+    dirs.modulesDir,
+    `${description.baseRoute}.module.ts`
+  );
   const importPath = toRelativeImport(appModulePath, moduleFile);
   const importLine = `import { ${description.moduleClassName} } from '${importPath}';`;
 
